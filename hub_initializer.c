@@ -31,6 +31,13 @@ static uint8_t dongles_initializer(t_coworking_hub *hub)
 		}
 		i++;
 	}
+	i = 0;
+	while (i < hub->args->coders_nb)
+	{
+		hub->dongles[i].starting_cooldown_time = 0;
+		hub->dongles[i].available = true;
+		i++;
+	}
 	return (0);
 }
 
@@ -69,9 +76,13 @@ static uint8_t coders_initializer(t_coworking_hub *hub)
 	while (i < hub->args->coders_nb)
 	{
 		hub->coders[i].id = i;
-		hub->coders[i].state = ND;
 		hub->coders[i].compile_counter = 0;
-		hub->coders[i].start = 0;
+		hub->coders[i].last_compile_start = 0;
+		hub->coders[i].left_dongle = i;
+		if (i != (hub->args->coders_nb - 1))
+			hub->coders[i].right_dongle = i + 1;
+		else
+			hub->coders[i].right_dongle = 0;
 		i++;
 	}
 	return (0);
@@ -82,6 +93,7 @@ int8_t	hub_initializer(t_coworking_hub *hub)
 	uint8_t	rc;
 
 	hub->start_simulation_counter = 0;
+	hub->start_simulation_time = 0;
 	if ((rc = coders_initializer(hub)) != 0)
 		return (rc);
 	if ((rc = dongles_initializer(hub)) != 0)

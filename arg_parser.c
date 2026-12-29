@@ -49,11 +49,6 @@ static int	ft_atoi(const char *nptr)
 }
 
 
-//void print_parsed(t_input_args *a)
-//{
-//	printf("%d %d %d %d %d %d %d %s\n", a->coders_nb, a->time_to_burnout, a->time_to_compile, a->time_to_debug, a->time_to_refactor, a->number_of_compiles_required, a->dongle_cooldown, a->scheduler);
-//	fflush(stdout);
-//}
 
 
 int8_t	args_parser(

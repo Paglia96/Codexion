@@ -31,14 +31,6 @@
 	"Accepted scheduler input values: \"fifo\", \"edf\"\n"
 # define NB_OF_CODERS_ERR "Number of coders must be more than 0\n"
 
-// CODER STATES
-# define ND 0
-# define COMPILE 1
-# define DEBUG 2
-# define REFACTOR 3
-# define BURNOUT 4
-
-
 // STRUCTS
 
 typedef struct s_input_args
@@ -57,22 +49,24 @@ typedef struct s_input_args
 
 typedef struct s_coder
 {
-	int id;
-	int state;
-	long long start;
+	uint16_t id;
+	uint16_t left_dongle;
+	uint16_t right_dongle;
+	long long last_compile_start; // letto dallo scheduler
 	int compile_counter;
-	long long dongles_request_time;
 } t_coder;
 
 typedef struct s_dongle
 {
 	pthread_mutex_t lock;
 	bool available;
+	long long starting_cooldown_time; // letto dal coder per capire se deve aspettare x tempo prima di usare il dongle
 } t_dongle;
 
 typedef struct s_coworking_hub
 {
-	uint16_t start_simulation_counter; // tutti i thread le danno +1
+	uint16_t start_simulation_counter; // coder threads e monitor thread incrementano di 1
+	long long start_simulation_time;
 	pthread_t *threads;
 	t_coder *coders;
 	t_dongle *dongles;
@@ -99,13 +93,23 @@ typedef int8_t (*t_main_thread_job)(t_coworking_hub *);
 
 // FUNCTIONS
 
+long long ms_epoch_time();
+
 // arg_parser.c
 
 int8_t	args_parser(int argc, char **argv, t_coworking_hub **hub);
 void print_parsed(t_input_args *args);
 int8_t	hub_initializer(t_coworking_hub *hub);
 
+// main_thread.c
+int8_t threads_creation(t_coworking_hub *hub);
+int8_t roll_call_and_start_simulation(t_coworking_hub *hub);
+int8_t main_thread_waits_till_coders_end_jobs(t_coworking_hub *hub);
 
-long long ms_epoch_time();
+// monitor_thread.c
+void *monitor_routine(void *pthread_create_arg);
+
+// coder_thread.c
+void *coder_jobs(void *pthread_create_arg);
 
 # endif
